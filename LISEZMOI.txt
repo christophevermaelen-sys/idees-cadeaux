@@ -1,0 +1,29 @@
+IDÉES CADEAUX — appli à installer sur le téléphone
+===================================================
+
+Ce dossier est l'appli complète (aucun compte, aucune pub, tes données restent
+sur ton téléphone). Pour l'installer comme une vraie appli, il faut la mettre
+en ligne une fois (n'importe quel hébergement de fichiers : GitHub Pages,
+Netlify Drop, ton site…), puis l'ajouter à l'écran d'accueil.
+
+1. Mettre en ligne
+   - Netlify Drop (le plus simple) : va sur app.netlify.com/drop et glisse-y
+     ce dossier décompressé. Tu obtiens une adresse https://….netlify.app
+   - ou GitHub Pages : dépose les fichiers dans un dépôt et active Pages.
+
+2. Installer sur iPhone (Safari)
+   Ouvre l'adresse > bouton Partager > « Sur l'écran d'accueil ».
+
+3. Installer sur Android (Chrome)
+   Ouvre l'adresse > menu ⋮ > « Installer l'application ».
+
+Dictée vocale
+   - Android / Chrome : le micro de l'appli fonctionne.
+   - iPhone : utilise le micro du clavier (🎤 en bas à droite du clavier iOS)
+     dans la zone de texte ; l'appli analyse la phrase (personne, prix,
+     magasin, occasion) automatiquement.
+
+Sauvegarde
+   Les données sont stockées dans le navigateur du téléphone. Pense à faire
+   Réglages > « Sauvegarder » de temps en temps (fichier avec toutes les idées
+   et photos) pour pouvoir tout restaurer en cas de besoin.

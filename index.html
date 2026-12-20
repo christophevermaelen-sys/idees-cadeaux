@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Idées cadeaux</title>
+<meta name="claude:search" content="Appli mobile pour noter ses idées de cadeaux par personne, à la voix ou avec des photos. On y suit ce qui est acheté, emballé et offert, avec une liste pour Noël et les anniversaires, un calendrier des dates et un budget par proche. Aussi appelée liste de cadeaux, wishlist ou organiseur de Noël.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F3F4F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1411" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cadeaux">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400..700&display=swap">
+<style>
+:root{ /* Direction : papier froid, baie (accent) et sapin ; appli mobile avec barre d'onglets et micro surélevé. */
+  --bg:#F3F4F2; --surface:#FFFFFF; --surface2:#E9ECE8; --ink:#17201C; --muted:#5A675F; --line:#DCE0DB; --line2:#B9C1BB;
+  --accent:#B1143F; --accent-ink:#FFFFFF; --accent-soft:#F8E4EA; --pine:#1D6B4E; --gold:#8F6A10; --blue:#2F66B8; --warn:#A8620F; --bad:#B3261E;
+  --hero-bg:#17543D; --hero-ink:#F4FBF7; --shadow:0 6px 24px rgba(23,32,28,.14);
+  --display:'Bricolage Grotesque',system-ui,sans-serif; --body:'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1411; --surface:#171F1B; --surface2:#222C27; --ink:#EAF0EC; --muted:#9BA9A1; --line:#2A3630; --line2:#43524A;
+  --accent:#F2557D; --accent-ink:#1A0611; --accent-soft:#3A1421; --pine:#5CCB9F; --gold:#E5B544; --blue:#7CA8F2; --warn:#E8A24A; --bad:#FF7A70;
+  --hero-bg:#154634; --hero-ink:#F4FBF7; --shadow:0 6px 24px rgba(0,0,0,.5); color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0E1411; --surface:#171F1B; --surface2:#222C27; --ink:#EAF0EC; --muted:#9BA9A1; --line:#2A3630; --line2:#43524A;
+  --accent:#F2557D; --accent-ink:#1A0611; --accent-soft:#3A1421; --pine:#5CCB9F; --gold:#E5B544; --blue:#7CA8F2; --warn:#E8A24A; --bad:#FF7A70;
+  --hero-bg:#154634; --hero-ink:#F4FBF7; --shadow:0 6px 24px rgba(0,0,0,.5); color-scheme:dark;}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <header id="top"></header>
+  <main id="view" tabindex="-1"><div class="loading">Chargement de tes idées…</div></main>
+  <nav id="tabs" aria-label="Navigation principale" hidden></nav>
+</div>
+<div id="sheets"></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="lightbox" hidden></div>
+<input id="filePick" type="file" accept="image/*" multiple hidden>
+<input id="fileCam" type="file" accept="image/*" capture="environment" hidden>
+<input id="fileImport" type="file" accept="application/json,.json" hidden>
+<script src="data.js"></script>
+<script src="util.js"></script>
+<script src="store.js"></script>
+<script src="views.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
