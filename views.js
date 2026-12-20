@@ -339,6 +339,19 @@ function viewPeople() {
     <div class="stack">${S.people.map(personCard).join('')}</div>`;
 }
 
+/* Habits : tailles et goûts d'une personne */
+const fitEntries = p => FIT_FIELDS.filter(([k]) => p.fit && String(p.fit[k] || '').trim()).map(([k, l]) => [l, String(p.fit[k]).trim()]);
+const fitLine = p => fitEntries(p).map(([l, v]) => `${cap1(l.replace(/^Taille /, ''))} ${v}`).join(' · ');
+function fitCard(p) {
+  const ent = fitEntries(p), likes = String(p.likes || '').trim(), avoid = String(p.avoid || '').trim();
+  const head = `<div class="sec-head"><h3>Habits et goûts</h3><button class="btn ghost small" data-a="edit-person" data-id="${esc(p.id)}">${ic('pencil')}Modifier</button></div>`;
+  if (!ent.length && !likes && !avoid) return `<section class="card fit">${head}<p class="muted-s">Note ses tailles (haut, bas, pointure…) pour les avoir sous la main en magasin.</p></section>`;
+  return `<section class="card fit">${head}
+    ${ent.length ? `<div class="fit-grid">${ent.map(([l, v]) => `<div class="fit-cell"><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join('')}</div>` : ''}
+    ${likes ? `<p class="fit-line"><b>Aime</b> ${esc(likes)}</p>` : ''}${avoid ? `<p class="fit-line"><b>À éviter</b> ${esc(avoid)}</p>` : ''}
+    ${ent.length ? `<button class="btn small" data-a="fit-copy" data-id="${esc(p.id)}">${ic('copy')}Copier les tailles</button>` : ''}</section>`;
+}
+
 function viewPerson(p) {
   const mine = S.ideas.filter(i => i.personId === p.id);
   const todo = mine.filter(i => i.status === 'idea' || i.status === 'tobuy').sort(byStarStatus);
@@ -361,6 +374,7 @@ function viewPerson(p) {
       <button class="btn" data-a="inspire" data-id="${esc(p.id)}">${ic('bulb')}Inspiration</button>
       <button class="btn" data-a="share-person" data-id="${esc(p.id)}">${ic('share')}Partager</button>
     </div>
+    ${fitCard(p)}
     ${(p.interests && p.interests.length) || p.note ? `<section class="card info">${p.interests && p.interests.length ? `<div class="chips">${p.interests.map(k => `<span class="chip static">${esc(INTEREST_LABEL[k] || k)}</span>`).join('')}</div>` : ''}${p.note ? `<p class="note-text">${esc(p.note)}</p>` : ''}</section>` : ''}
     ${mine.length ? '' : `<div class="empty">Pas encore d\u2019idée pour ${p.isMe ? 'toi' : esc(p.name)}.<br>Dicte la première ou pioche dans l\u2019inspiration.</div>`}
     ${sec('À faire', todo)}${sec('Acheté ou emballé', ready)}

@@ -79,3 +79,24 @@ const INSPIRATION = [
   ['Coffret de chocolats', 'gourmand', 20], ['Panier gourmand', 'gourmand', 40], ['Pot de miel de producteur', 'gourmand', 10],
   ['Biscuits artisanaux', 'gourmand', 12], ['Confitures d\u2019exception', 'gourmand', 15], ['Calendrier de l\u2019Avent gourmand', 'gourmand', 25],
 ].map(([t, tag, p]) => ({ t, tag, p }));
+
+/* Habits : tailles qu'on veut avoir sous la main en magasin. [clé, libellé, aide, exemple] */
+const FIT_FIELDS = [
+  ['haut', 'Taille haut', 'T-shirt, pull, chemise', 'M'],
+  ['bas', 'Taille bas', 'Pantalon, jupe', '40'],
+  ['pointure', 'Pointure', 'Chaussures', '38'],
+  ['veste', 'Manteau, veste', '', 'L'],
+  ['sous', 'Sous-vêtements', '', 'S'],
+  ['bague', 'Tour de doigt', 'Pour les bagues', '52'],
+  ['gants', 'Gants, bonnet', '', 'M'],
+];
+const FIT_LABEL = Object.fromEntries(FIT_FIELDS.map(f => [f[0], f[1]]));
+/* Sites de recherche pour « Où l'acheter ? » (requête = nom de l'idée). */
+const SHOPS = [
+  ['Google Shopping', q => 'https://www.google.com/search?tbm=shop&hl=fr&gl=fr&q=' + q],
+  ['Amazon', q => 'https://www.amazon.fr/s?k=' + q],
+  ['Fnac', q => 'https://www.fnac.com/SearchResult/ResultList.aspx?Search=' + q],
+  ['Etsy', q => 'https://www.etsy.com/fr/search?q=' + q],
+  ['Vinted', q => 'https://www.vinted.fr/catalog?search_text=' + q],
+  ['Idealo', q => 'https://www.idealo.fr/prechcat.html?q=' + q],
+];

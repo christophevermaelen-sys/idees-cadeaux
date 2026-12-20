@@ -169,6 +169,7 @@ function ideaForm(d) {
       <label class="f"><span>Pour</span><select name="personId" required>${people}</select></label>
       <label class="f"><span>Occasion</span><select name="occasion">${OCCASIONS.map(o => `<option value="${o.k}" ${o.k === d.occasion ? 'selected' : ''}>${o.label}</option>`).join('')}</select></label>
     </div>
+    <div id="fitHint" class="fit-hint" hidden></div>
     <div class="f"><span>Statut</span><div class="seg wrap" id="stSeg">${STATUSES.map(s => `<button type="button" class="${s.k === d.status ? 'on' : ''}" data-a="idea-status" data-v="${s.k}" aria-pressed="${s.k === d.status}">${s.label}</button>`).join('')}</div></div>
     <div class="row2">
       <label class="f"><span>Prix estimé (€)</span><input name="price" type="number" inputmode="decimal" min="0" step="0.01" value="${d.price ?? ''}"></label>
@@ -177,6 +178,9 @@ function ideaForm(d) {
     <label class="f"><span>Magasin ou site</span><input name="store" list="storeList" maxlength="60" value="${esc(d.store)}"><datalist id="storeList">${storeOptions()}</datalist></label>
     <div class="f"><label for="ideaLink"><span>Lien</span></label><input id="ideaLink" name="link" type="text" inputmode="url" autocapitalize="off" placeholder="https://…" value="${esc(d.link)}">${link ? `<a class="link-open" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${ic('link')}Ouvrir le lien</a>` : ''}</div>
     <div class="f"><span>Photos</span><div id="phArea">${photoStrip(d.photos)}</div></div>
+    <div class="f" id="buyBox"><span>Où l\u2019acheter ?</span><div class="chips wrap" id="buyLinks"></div>
+      ${Ai.ok ? `<button type="button" class="btn small" id="aiBtn" data-a="ai-find">${ic('bulb')}Retrouver ce produit avec Claude</button><small>Envoie la photo et le nom de l\u2019idée à Claude pour identifier l\u2019objet et chercher où l\u2019acheter.</small>` : ''}
+      <div id="aiOut"></div></div>
     <label class="f"><span>Notes</span><textarea name="note" rows="3" placeholder="Taille, couleur, référence…">${esc(d.note)}</textarea></label>
     <div class="row2">
       <label class="f"><span>À offrir le</span><input name="due" type="date" value="${esc(d.due)}"></label>
@@ -185,6 +189,67 @@ function ideaForm(d) {
     <div id="feteChips" class="chips scroll"></div>
     <label class="check"><input type="checkbox" name="star" ${d.star ? 'checked' : ''}><span>Idée prioritaire</span></label>
   </form>`;
+}
+/* Où l'acheter ? : liens de recherche à partir du nom de l'idée, et reconnaissance par Claude si disponible */
+function refreshBuy() {
+  const host = $('#buyLinks'), inp = $('#ideaForm [name=title]'); if (!host || !inp) return;
+  const t = inp.value.trim(), q = encodeURIComponent(t).replace(/%20/g, '+'), st = S.idea;
+  const a = (href, inner) => `<a class="chip" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
+  const parts = t ? SHOPS.map(([n, f]) => a(f(q), esc(n))) : ['<span class="muted-s">Écris le nom de l\u2019idée pour voir les liens de recherche.</span>'];
+  if (st && st.d.photos.length) parts.push(a('https://lens.google.com/', ic('camera') + 'Google Lens'), '<span class="muted-s lens-hint">Dans Google Lens, choisis ensuite la photo dans ta galerie.</span>');
+  host.innerHTML = parts.join('');
+}
+let buyTimer = 0;
+const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
+function renderAi() {
+  const st = S.idea, host = $('#aiOut'); if (!host) return;
+  if (!st || !st.ai) { host.innerHTML = ''; return; }
+  const { data: d, raw, sources, photoIgnored } = st.ai;
+  const note = photoIgnored ? '<p class="muted-s">Claude ne peut pas voir les photos ici : il est parti du nom de l\u2019idée.</p>' : '';
+  if (!d) { host.innerHTML = `<div class="ai-card">${note}<p class="note-text">${esc(raw.slice(0, 700) || 'Pas de réponse exploitable.')}</p></div>`; return; }
+  const link = u => `<a class="chip" href="${esc(u)}" target="_blank" rel="noopener noreferrer">`;
+  const qs = (Array.isArray(d.recherche) ? d.recherche : []).map(x => String(x).trim()).filter(Boolean).slice(0, 3);
+  host.innerHTML = `<div class="ai-card">${note}
+    <div class="ai-title"><b>${esc(d.produit || 'Produit')}</b>${d.prix ? ` <em>${esc(d.prix)}</em>` : ''}</div>
+    ${d.description ? `<p class="muted-s">${esc(d.description)}</p>` : ''}
+    ${d.remarque ? `<p class="muted-s">${esc(d.remarque)}</p>` : ''}
+    ${d.produit ? '<button type="button" class="btn small" data-a="ai-use-title">Utiliser ce nom pour l\u2019idée</button>' : ''}
+    ${sources.length ? `<div class="ai-srcs">${sources.map((s, i) => `<div class="ai-src"><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title || hostOf(s.url))}<small>${esc(hostOf(s.url))}</small></a><button type="button" class="btn small" data-a="ai-keep-link" data-i="${i}">Garder</button></div>`).join('')}</div>` : '<p class="muted-s">Aucune page précise trouvée : essaie les recherches ci-dessous.</p>'}
+    ${qs.length ? `<div class="chips wrap">${qs.map(x => link('https://www.google.com/search?tbm=shop&hl=fr&gl=fr&q=' + encodeURIComponent(x).replace(/%20/g, '+')) + esc(x) + '</a>').join('')}</div>` : ''}</div>`;
+}
+A['ai-find'] = async el => {
+  const st = S.idea; if (!st || st.aiBusy || !Ai.ok) return;
+  const val = n => ($(`#ideaForm [name=${n}]`) || {}).value || '';
+  const title = val('title').trim(), pid = st.d.photos[0];
+  if (!title && !pid) { toast('Ajoute une photo ou écris le nom de l\u2019idée.'); return; }
+  st.aiBusy = true; el.disabled = true;
+  $('#aiOut').innerHTML = '<p class="muted-s">Claude regarde et cherche… ça prend une vingtaine de secondes.</p>';
+  try {
+    let photo = null;
+    if (pid) { try { photo = await Store.photoBlob(pid); } catch (e) { photo = null; } }
+    const r = await Ai.identify({ title, store: val('store').trim(), price: val('price').trim(), photo });
+    if (S.idea !== st) return;
+    st.ai = r; renderAi();
+  } catch (e) {
+    if (S.idea !== st) return;
+    st.ai = null; renderAi();
+    toast(e && e.code === 'not_granted' ? 'Claude n\u2019est pas autorisé pour cette appli.' : e && e.code === 'rate_limited' ? 'Trop de demandes : réessaie dans un moment.' : 'La recherche a échoué. Utilise les liens ci-dessus.', { ms: 5000 });
+  } finally { st.aiBusy = false; el.disabled = false; }
+};
+A['ai-use-title'] = () => {
+  const st = S.idea, inp = $('#ideaForm [name=title]'); if (!st || !st.ai || !st.ai.data || !st.ai.data.produit || !inp) return;
+  inp.value = String(st.ai.data.produit).slice(0, 140); refreshBuy(); toast('Nom mis à jour');
+};
+A['ai-keep-link'] = el => {
+  const st = S.idea, s = st && st.ai && st.ai.sources[+el.dataset.i], inp = $('#ideaLink'); if (!s || !inp) return;
+  inp.value = s.url; toast('Lien gardé dans l\u2019idée');
+};
+
+function updateFitHint() {
+  const host = $('#fitHint'), sel = $('#ideaForm [name=personId]'); if (!host || !sel) return;
+  const p = personById(sel.value), line = p ? fitLine(p) : '', likes = p && String(p.likes || '').trim(), avoid = p && String(p.avoid || '').trim();
+  const parts = [line && `<b>${esc(p.isMe ? 'Mes tailles' : 'Tailles de ' + p.name)}</b> ${esc(line)}`, likes && `<b>Aime</b> ${esc(likes)}`, avoid && `<b>À éviter</b> ${esc(avoid)}`].filter(Boolean);
+  host.innerHTML = parts.join('<br>'); host.hidden = !parts.length;
 }
 function updateFeteChips() {
   const host = $('#feteChips'); const occ = $('#ideaForm [name=occasion]'); if (!host || !occ) return;
@@ -208,13 +273,13 @@ function openIdeaSheet(idea, preset = {}) {
   const pid = preset.personId || S.ui.lastPerson || (S.people[0] && S.people[0].id);
   const d = isNew ? newIdea({ personId: pid, occasion: defaultOccasion(personById(pid)) }) : clone(idea);
   const st = S.idea = { d, isNew, added: [], removed: [], saved: false };
-  S.photoCtx = { photos: () => st.d.photos, added: st.added, removed: st.removed, refresh: () => { $('#phArea').innerHTML = photoStrip(st.d.photos); hydrate($('#phArea')); } };
+  S.photoCtx = { photos: () => st.d.photos, added: st.added, removed: st.removed, refresh: () => { $('#phArea').innerHTML = photoStrip(st.d.photos); hydrate($('#phArea')); refreshBuy(); } };
   openSheet({
     title: isNew ? 'Nouvelle idée' : 'Modifier l\u2019idée', cls: 'tall', body: ideaForm(d),
     foot: `${isNew ? '' : `<button class="btn danger" type="button" data-a="del-idea" aria-label="Supprimer l\u2019idée">${ic('trash')}</button>`}<button class="btn primary grow" type="submit" form="ideaForm">Enregistrer</button>`,
     onClose: () => { if (!st.saved) st.added.forEach(id => Store.delPhoto(id)); if (S.idea === st) { S.idea = null; S.photoCtx = null; } },
   });
-  updateFeteChips();
+  updateFeteChips(); updateFitHint(); refreshBuy();
   if (isNew && matchMedia('(pointer:fine)').matches) $('#ideaForm [name=title]').focus();
 }
 function submitIdea() {
@@ -423,7 +488,10 @@ function openPersonSheet(p) {
       <input name="by" type="number" inputmode="numeric" min="1900" max="${new Date().getFullYear()}" placeholder="Année" aria-label="Année (facultatif)" value="${b.y || ''}"></div></div>
     <label class="f"><span>Budget par occasion (€)</span><input name="budget" type="number" inputmode="decimal" min="0" step="1" value="${d.budget ?? ''}"></label>
     <div class="f"><span>Ce qu\u2019il ou elle aime</span><div class="chips wrap" id="intChips">${INTERESTS.map(([k, l]) => `<button type="button" class="chip ${(d.interests || []).includes(k) ? 'on' : ''}" data-a="int-toggle" data-v="${k}" aria-pressed="${(d.interests || []).includes(k)}">${l}</button>`).join('')}</div></div>
-    <label class="f"><span>Notes</span><textarea name="note" rows="3" placeholder="Tailles, couleurs, allergies, ce qu\u2019il a déjà…">${esc(d.note || '')}</textarea></label>
+    <div class="f"><span>Habits (tailles)</span><div class="fit-form">${FIT_FIELDS.map(([k, l, h, ph]) => `<label><small>${l}${h ? ' <em>' + esc(h) + '</em>' : ''}</small><input name="fit_${k}" maxlength="24" placeholder="Ex. ${esc(ph)}" value="${esc((d.fit || {})[k] || '')}"></label>`).join('')}</div></div>
+    <label class="f"><span>Couleurs, marques, styles qu\u2019il ou elle aime</span><input name="likes" maxlength="120" placeholder="Ex. bleu, Maje, style sobre" value="${esc(d.likes || '')}"></label>
+    <label class="f"><span>À éviter (allergies, matières, ce qu\u2019il a déjà)</span><input name="avoid" maxlength="120" placeholder="Ex. laine qui gratte, parfum" value="${esc(d.avoid || '')}"></label>
+    <label class="f"><span>Notes</span><textarea name="note" rows="3" placeholder="Autres détails utiles pour choisir un cadeau…">${esc(d.note || '')}</textarea></label>
   </form>`;
   openSheet({ title: isNew ? 'Nouveau proche' : 'Modifier ' + d.name, cls: 'tall', body,
     foot: `${isNew || d.isMe ? '' : `<button class="btn danger" type="button" data-a="del-person" aria-label="Supprimer ce proche">${ic('trash')}</button>`}<button class="btn primary grow" type="submit" form="personForm">Enregistrer</button>`,
@@ -442,6 +510,8 @@ function submitPerson() {
   const d = st.d; d.name = g('name');
   if (!d.name) { toast('Il faut au moins un prénom.'); return; }
   d.alias = g('alias'); d.note = g('note'); d.budget = numOrNull(g('budget'));
+  d.likes = g('likes'); d.avoid = g('avoid');
+  d.fit = {}; FIT_FIELDS.forEach(([k]) => { const v = g('fit_' + k); if (v) d.fit[k] = v; });
   const bd = parseInt(g('bd'), 10), bm = parseInt(g('bm'), 10), by = parseInt(g('by'), 10);
   if (bd && bm) {
     if (new Date(2000, bm - 1, bd).getMonth() !== bm - 1) { toast('Cette date n\u2019existe pas.'); return; }
@@ -452,6 +522,12 @@ function submitPerson() {
   closeSheet(); render({ keep: true });
   toast(st.isNew ? d.name + ' ajouté' : 'Modifications enregistrées');
 }
+A['fit-copy'] = async el => {
+  const p = personById(el.dataset.id); if (!p) return;
+  const text = `${p.isMe ? 'Mes tailles' : 'Tailles de ' + p.name} : ${fitLine(p)}`;
+  try { await navigator.clipboard.writeText(text); toast('Tailles copiées'); }
+  catch (e) { toast(text, { ms: 6000 }); }
+};
 A['new-person'] = () => openPersonSheet(null);
 A['edit-person'] = el => { const p = personById(el.dataset.id); if (p) openPersonSheet(p); };
 A['del-person'] = () => {
@@ -638,9 +714,9 @@ async function loadDemo() {
   const P = (id, name, o) => ({ id: 'p_demo_' + id, kind: 'person', name, alias: '', emoji: '🙂', color: COLORS[0], bday: null, budget: null, interests: [], note: '', demo: true, createdAt: Date.now() + Object.keys(o).length, ...o });
   const people = [
     P('me', 'Moi', { isMe: true, emoji: '⭐', color: COLORS[0], bday: { ...at(41), y: 1988 }, interests: ['lecture', 'musique'], createdAt: 1 }),
-    P('maman', 'Maman', { emoji: '👩', color: COLORS[1], bday: { ...at(83), y: 1962 }, budget: 60, interests: ['cafe', 'jardin', 'lecture'], note: 'Aime le bleu. Taille M.', createdAt: 2 }),
+    P('maman', 'Maman', { emoji: '👩', color: COLORS[1], bday: { ...at(83), y: 1962 }, budget: 60, interests: ['cafe', 'jardin', 'lecture'], note: 'Adore les cafés de spécialité.', fit: { haut: 'M', bas: '40', pointure: '38', gants: 'M' }, likes: 'bleu, lin, style sobre', avoid: 'parfums trop forts', createdAt: 2 }),
     P('papa', 'Papa', { emoji: '👨', color: COLORS[4], bday: { ...at(210), y: 1960 }, budget: 50, interests: ['apero', 'sport'], createdAt: 3 }),
-    P('lea', 'Léa', { emoji: '👧', color: COLORS[6], alias: 'ma sœur', bday: { ...at(12), y: 1995 }, budget: 40, interests: ['mode', 'beaute'], createdAt: 4 }),
+    P('lea', 'Léa', { emoji: '👧', color: COLORS[6], alias: 'ma sœur', bday: { ...at(12), y: 1995 }, budget: 40, fit: { haut: 'S', bas: '36', pointure: '39', bague: '52' }, likes: 'rose poudré, bijoux fins', interests: ['mode', 'beaute'], createdAt: 4 }),
     P('tom', 'Tom', { emoji: '👦', color: COLORS[3], bday: { ...at(27), y: 2018 }, budget: 30, interests: ['jeux', 'enfants'], note: 'A 8 ans, adore les constructions.', createdAt: 5 }),
   ];
   const I = (n, person, title, o) => ({ ...newIdea({ id: 'i_demo_' + n, personId: 'p_demo_' + person, title, occasion: 'noel' }), demo: true, createdAt: Date.now() + n, ...o });
@@ -709,6 +785,7 @@ document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'q') { S.ui.q = t.value; const l = $('#ideasList'); l.innerHTML = ideasListHtml(); hydrate(l); }
   else if (t.id === 'capText' && S.cap) { const c = S.cap; c.text = t.value; c.base = t.value; c.fin = ''; c.partial = ''; capReparse(); }
+  else if (t.matches('#ideaForm [name=title]')) { clearTimeout(buyTimer); buyTimer = setTimeout(refreshBuy, 250); }
   else if (t.id === 'capTitle' && S.cap) { S.cap.touched.add('title'); S.cap.title = t.value; }
   else if (t.id === 'capPrice' && S.cap) { S.cap.touched.add('price'); S.cap.price = t.value; }
   else if (t.id === 'capStore' && S.cap) { S.cap.touched.add('store'); S.cap.store = t.value; }
@@ -718,6 +795,7 @@ document.addEventListener('change', e => {
   if (t.id === 'fPerson') { S.ui.pid = t.value; render({ keep: true }); }
   else if (t.id === 'fGroup') { S.ui.group = t.value; render({ keep: true }); }
   else if (t.matches('#ideaForm [name=occasion]')) updateFeteChips();
+  else if (t.matches('#ideaForm [name=personId]')) updateFitHint();
   else if (t.id === 'setLead') { const n = Math.max(1, Math.min(60, parseInt(t.value, 10) || 7)); S.settings.leadDays = n; saveSettings(); render({ keep: true }); }
   else if (t.dataset && t.dataset.set) { S.settings[t.dataset.set] = t.checked; saveSettings(); updateChrome(); render({ keep: true }); }
 });
@@ -734,6 +812,7 @@ async function start(hot) {
   Object.assign(S.ui, (hot && hot.ui) || {});
   renderChrome();
   Voice.init();
+  Ai.init();
   const r = await Store.init(onRemoteChange, () => toast('La synchronisation est interrompue.'));
   applyDocs(r.docs);
   S.mode = r.mode; S.ready = true;

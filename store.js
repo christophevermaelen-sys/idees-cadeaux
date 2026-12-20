@@ -222,3 +222,45 @@ const Voice = (() => {
   function detach() { sink = null; }
   return { init, start, stop, detach, get kind() { return kind; } };
 })();
+
+/* ---------- Reconnaissance d'un objet sur photo (seulement dans la version Claude) ---------- */
+const Ai = (() => {
+  let sample = null, lim = {};
+  const tm = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise(r => setTimeout(() => r(null), ms))]);
+  return {
+    async init() {
+      try {
+        if (self.claude && typeof self.claude.use === 'function') {
+          sample = await tm(self.claude.use('sample'), 6000);
+          if (sample && typeof sample.limits === 'function') lim = (await tm(sample.limits(), 4000)) || {};
+        }
+      } catch (e) { sample = null; }
+      return !!sample;
+    },
+    get ok() { return typeof sample === 'function'; },
+    get images() { return !!lim.images; },
+    async identify({ title, store, price, photo }) {
+      const hasPhoto = !!(photo && lim.images);
+      const prompt = [
+        'Tu aides quelqu\u2019un à retrouver où acheter un cadeau, en France (prix en euros).',
+        title ? `Idée notée : « ${title} ».` : 'Aucun nom n\u2019a été noté.',
+        store ? `Magasin déjà évoqué : ${store}.` : '',
+        price ? `Budget visé : environ ${price} €.` : '',
+        hasPhoto ? 'La photo jointe montre l\u2019objet (page de magazine, vitrine ou site web). Regarde-la attentivement.' : '',
+        '1. Identifie le produit le plus précisément possible (type, matière, couleur, marque ou modèle si visibles).',
+        '2. Cherche sur le web des pages où l\u2019acheter, ou des produits très proches, de préférence vendus en France.',
+        'Réponds UNIQUEMENT par un objet JSON, sans texte autour ni balises de code :',
+        '{"produit":"nom court et précis","description":"une phrase","prix":"fourchette indicative en euros ou null","recherche":["2 ou 3 requêtes courtes à taper dans un moteur de recherche"],"remarque":"conseil utile (variante, alternative moins chère…) ou null"}',
+      ].filter(Boolean).join('\n');
+      const opts = { modelTier: 'default' };
+      if (hasPhoto) opts.images = [photo];
+      if (lim.webSearch) opts.webSearch = true;
+      const r = await sample(prompt, opts);
+      const raw = String((r && r.text) || '');
+      let data = null;
+      try { const a = raw.indexOf('{'), b = raw.lastIndexOf('}'); if (a >= 0 && b > a) data = JSON.parse(raw.slice(a, b + 1)); } catch (e) { data = null; }
+      const sources = ((r && r.sources) || []).filter(x => x && /^https:\/\//i.test(x.url || '')).slice(0, 6);
+      return { data, raw, sources, sawPhoto: hasPhoto, photoIgnored: !!photo && !hasPhoto };
+    },
+  };
+})();
