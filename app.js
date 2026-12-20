@@ -204,9 +204,8 @@ function refreshBuy() {
         '<span class="muted-s lens-hint">Le plus simple : « Retrouver ce produit avec Claude » ci-dessous. Pour Google Lens : enregistre la photo, ouvre l\u2019appli Google, touche l\u2019icône Lens et choisis la photo enregistrée.</span>');
     } else {
       parts.push(`<button type="button" class="chip on" data-a="photo-share">${ic('share')}Partager la photo (pour recherche web)</button>`,
-        `<button type="button" class="chip on" data-a="photo-lens">${ic('camera')}Ouvrir la photo dans Google Lens</button>`,
         a('https://www.bing.com/visualsearch', 'Bing recherche visuelle'),
-        '<span class="muted-s lens-hint">« Ouvrir dans Google Lens » envoie la photo à Google Lens. Si rien ne s\u2019ouvre, enregistre la photo (appui long dessus, ou « Partager ») et choisis-la dans l\u2019appli Google, onglet Lens.</span>');
+        '<span class="muted-s lens-hint">Pour Google Lens : touche « Partager la photo » et choisis Google ou Lens dans la liste. Sinon, ouvre la photo en grand (touche-la), appuie longuement dessus et choisis « Rechercher l\u2019image avec Google Lens » (dans Chrome).</span>');
     }
     prepShare();
   }
@@ -232,21 +231,6 @@ A['photo-save'] = async () => {
     if (e && e.code === 'declined') return;
     toast(e && e.code === 'host_unavailable' ? 'Ton appli ne peut pas enregistrer ici. Utilise « Retrouver ce produit avec Claude ».' : 'Enregistrement impossible. Utilise « Retrouver ce produit avec Claude ».', { ms: 7000 });
   }
-};
-/* Envoie la photo à Google Lens par un formulaire (comme le fait l'icône appareil photo de Google Images). */
-A['photo-lens'] = () => {
-  const st = S.idea, id = st && st.d.photos[0]; if (!id) { toast('Ajoute d\u2019abord une photo.'); return; }
-  const f = st.share && st.share.id === id && st.share.file;
-  if (!f) { prepShare(); toast('La photo se prépare : touche de nouveau dans une seconde.'); return; }
-  try {
-    const form = document.createElement('form');
-    form.method = 'POST'; form.enctype = 'multipart/form-data'; form.target = '_blank'; form.rel = 'noopener'; form.hidden = true;
-    form.action = 'https://lens.google.com/v3/upload?hl=fr&re=df&ep=gsbubb&st=' + Date.now();
-    const inp = document.createElement('input'); inp.type = 'file'; inp.name = 'encoded_image';
-    const dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files;
-    form.appendChild(inp); document.body.appendChild(form); form.submit();
-    setTimeout(() => form.remove(), 4000);
-  } catch (e) { A['photo-share'](); }
 };
 A['photo-share'] = async () => {
   const st = S.idea, id = st && st.d.photos[0]; if (!id) { toast('Ajoute d\u2019abord une photo.'); return; }
