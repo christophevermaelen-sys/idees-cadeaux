@@ -1,5 +1,5 @@
-IDÉES CADEAUX — appli à installer sur le téléphone
-===================================================
+MEMOCADEAU (MemoGift) — appli à installer sur le téléphone
+=========================================================
 
 Ce dossier est l'appli complète (aucun compte, aucune pub, tes données restent
 sur ton téléphone). Pour l'installer comme une vraie appli, il faut la mettre

@@ -8,7 +8,7 @@ const safeUrl = u => /^https?:\/\//i.test(u || '') ? u : '';
 
 /* ---------- Rendu général ---------- */
 function renderChrome() {
-  $('#top').innerHTML = `<div class="brand">${ic('gift', 'brand-ic')}<span>Idées cadeaux</span></div>
+  $('#top').innerHTML = `<div class="brand">${ic('gift', 'brand-ic')}<span>MemoCadeau</span></div>
     <div class="top-actions"><button class="icon-btn" id="btnDiscret" data-a="toggle-discret" aria-label="Mode discret"></button>
     <button class="icon-btn" data-a="settings" aria-label="Réglages">${ic('sliders')}</button></div>`;
   $('#tabs').innerHTML = [['home', 'Accueil', 'home'], ['ideas', 'Idées', 'gift'], null, ['people', 'Proches', 'users'], ['cal', 'Dates', 'cal']]
@@ -190,6 +190,7 @@ function ideaForm(d) {
     <label class="check"><input type="checkbox" name="star" ${d.star ? 'checked' : ''}><span>Idée prioritaire</span></label>
   </form>`;
 }
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 /* Où l'acheter ? : liens de recherche à partir du nom de l'idée, et reconnaissance par Claude si disponible */
 function refreshBuy() {
   const host = $('#buyLinks'), inp = $('#ideaForm [name=title]'); if (!host || !inp) return;
@@ -205,7 +206,9 @@ function refreshBuy() {
     } else {
       parts.push(`<button type="button" class="chip on" data-a="photo-share">${ic('share')}Partager la photo (pour recherche web)</button>`,
         a('https://www.bing.com/visualsearch', 'Bing recherche visuelle'),
-        '<span class="muted-s lens-hint">Pour Google Lens : touche « Partager la photo » et choisis Google ou Lens dans la liste. Sinon, ouvre la photo en grand (touche-la), appuie longuement dessus et choisis « Rechercher l\u2019image avec Google Lens » (dans Chrome).</span>');
+        `<span class="muted-s lens-hint">${IOS
+          ? 'Pour Google Lens sur iPhone : touche « Partager la photo », puis « Enregistrer l\u2019image ». Ouvre ensuite l\u2019appli Google (gratuite), touche l\u2019icône appareil photo à côté de la barre de recherche et choisis la photo. Google Photos (bouton Lens) marche aussi.'
+          : 'Pour Google Lens : touche « Partager la photo » et choisis Google ou Lens si l\u2019appli apparaît dans la liste. Sinon, enregistre la photo, ouvre l\u2019appli Google, touche l\u2019icône appareil photo à côté de la barre de recherche et choisis-la.'}</span>`);
     }
     prepShare();
   }
@@ -709,7 +712,7 @@ async function exportAll() {
     const ids = [...new Set(S.ideas.flatMap(i => i.photos || []))], photos = {};
     for (const id of ids) { try { photos[id] = await blobToDataUrl(await Store.photoBlob(id)); } catch (e) { /* photo manquante */ } }
     const data = { app: 'idees-cadeaux', v: 1, exportedAt: new Date().toISOString(), settings: S.settings, people: S.people, ideas: S.ideas, events: S.events, photos };
-    await Store.saveFile(`idees-cadeaux-${ymd(today())}.json`, 'application/json', JSON.stringify(data));
+    await Store.saveFile(`memocadeau-${ymd(today())}.json`, 'application/json', JSON.stringify(data));
     S.settings.lastBackup = Date.now(); saveSettings();
     toast('Sauvegarde prête');
   } catch (e) { console.error(e); toast(e && e.code === 'declined' ? 'Sauvegarde annulée.' : 'La sauvegarde a échoué.'); }

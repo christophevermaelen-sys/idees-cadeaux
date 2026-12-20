@@ -1,7 +1,7 @@
 {
-  "name": "Idées cadeaux",
-  "short_name": "Cadeaux",
-  "description": "Note tes idées de cadeaux à la voix ou en photo, classées par personne, avec suivi des achats et calendrier.",
+  "name": "MemoCadeau",
+  "short_name": "MemoCadeau",
+  "description": "MemoCadeau (MemoGift) : note tes idées de cadeaux à la voix ou en photo, classées par personne, avec suivi des achats et calendrier.",
   "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",

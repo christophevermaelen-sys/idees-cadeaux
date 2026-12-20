@@ -1,6 +1,6 @@
 /* Service worker : l'appli fonctionne sans connexion après la première visite.
    Pour publier une mise à jour, change le numéro de version ci-dessous. */
-const CACHE = 'idees-cadeaux-v2';
+const CACHE = 'memocadeau-v3';
 const ASSETS = ['./', 'index.html', 'styles.css', 'data.js', 'util.js', 'store.js', 'views.js', 'app.js',
   'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 

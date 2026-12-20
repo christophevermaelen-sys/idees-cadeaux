@@ -175,7 +175,7 @@ function icsFold(line) {
 }
 const icsDate = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
 function buildICS(items) {
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Idees cadeaux//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Cadeaux'];
+  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//MemoCadeau//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:MemoCadeau'];
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   for (const it of items) {
     L.push('BEGIN:VEVENT', `UID:${it.uid}@idees-cadeaux`, `DTSTAMP:${stamp}`,
