@@ -196,10 +196,70 @@ function refreshBuy() {
   const t = inp.value.trim(), q = encodeURIComponent(t).replace(/%20/g, '+'), st = S.idea;
   const a = (href, inner) => `<a class="chip" href="${esc(href)}" target="_blank" rel="noopener noreferrer">${inner}</a>`;
   const parts = t ? SHOPS.map(([n, f]) => a(f(q), esc(n))) : ['<span class="muted-s">Écris le nom de l\u2019idée pour voir les liens de recherche.</span>'];
-  if (st && st.d.photos.length) parts.push(a('https://lens.google.com/', ic('camera') + 'Google Lens'), '<span class="muted-s lens-hint">Dans Google Lens, choisis ensuite la photo dans ta galerie.</span>');
+  if (st && st.d.photos.length) {
+    if (self.claude) {
+      /* Dans l'appli Claude : pas de partage ni d'envoi de formulaire. On enregistre la photo, puis on la choisit dans Google Lens. */
+      parts.push(`<button type="button" class="chip on" data-a="photo-save">${ic('download')}Enregistrer la photo (pour Google Lens)</button>`,
+        a('https://www.bing.com/visualsearch', 'Bing recherche visuelle'),
+        '<span class="muted-s lens-hint">Le plus simple : « Retrouver ce produit avec Claude » ci-dessous. Pour Google Lens : enregistre la photo, ouvre l\u2019appli Google, touche l\u2019icône Lens et choisis la photo enregistrée.</span>');
+    } else {
+      parts.push(`<button type="button" class="chip on" data-a="photo-share">${ic('share')}Partager la photo (pour recherche web)</button>`,
+        `<button type="button" class="chip on" data-a="photo-lens">${ic('camera')}Ouvrir la photo dans Google Lens</button>`,
+        a('https://www.bing.com/visualsearch', 'Bing recherche visuelle'),
+        '<span class="muted-s lens-hint">« Ouvrir dans Google Lens » envoie la photo à Google Lens. Si rien ne s\u2019ouvre, enregistre la photo (appui long dessus, ou « Partager ») et choisis-la dans l\u2019appli Google, onglet Lens.</span>');
+    }
+    prepShare();
+  }
   host.innerHTML = parts.join('');
 }
 let buyTimer = 0;
+/* Prépare le fichier à partager à l'avance : le menu de partage doit s'ouvrir tout de suite après l'appui (exigence d'iOS). */
+async function prepShare() {
+  const st = S.idea, id = st && st.d.photos[0]; if (!st || !id || (st.share && st.share.id === id)) return;
+  st.share = { id, file: null };
+  try {
+    const blob = await Store.photoBlob(id);
+    if (S.idea === st && st.share && st.share.id === id) st.share.file = new File([blob], 'idee-cadeau.jpg', { type: blob.type || 'image/jpeg' });
+  } catch (e) { if (st.share && st.share.id === id) st.share = null; }
+}
+A['photo-save'] = async () => {
+  const st = S.idea, id = st && st.d.photos[0]; if (!id) { toast('Ajoute d\u2019abord une photo.'); return; }
+  try {
+    const blob = await Store.photoBlob(id);
+    await Store.saveFile('idee-cadeau.jpg', 'image/jpeg', blob);
+    toast('Photo enregistrée. Ouvre l\u2019appli Google, touche Lens et choisis-la.', { ms: 7000 });
+  } catch (e) {
+    if (e && e.code === 'declined') return;
+    toast(e && e.code === 'host_unavailable' ? 'Ton appli ne peut pas enregistrer ici. Utilise « Retrouver ce produit avec Claude ».' : 'Enregistrement impossible. Utilise « Retrouver ce produit avec Claude ».', { ms: 7000 });
+  }
+};
+/* Envoie la photo à Google Lens par un formulaire (comme le fait l'icône appareil photo de Google Images). */
+A['photo-lens'] = () => {
+  const st = S.idea, id = st && st.d.photos[0]; if (!id) { toast('Ajoute d\u2019abord une photo.'); return; }
+  const f = st.share && st.share.id === id && st.share.file;
+  if (!f) { prepShare(); toast('La photo se prépare : touche de nouveau dans une seconde.'); return; }
+  try {
+    const form = document.createElement('form');
+    form.method = 'POST'; form.enctype = 'multipart/form-data'; form.target = '_blank'; form.rel = 'noopener'; form.hidden = true;
+    form.action = 'https://lens.google.com/v3/upload?hl=fr&re=df&ep=gsbubb&st=' + Date.now();
+    const inp = document.createElement('input'); inp.type = 'file'; inp.name = 'encoded_image';
+    const dt = new DataTransfer(); dt.items.add(f); inp.files = dt.files;
+    form.appendChild(inp); document.body.appendChild(form); form.submit();
+    setTimeout(() => form.remove(), 4000);
+  } catch (e) { A['photo-share'](); }
+};
+A['photo-share'] = async () => {
+  const st = S.idea, id = st && st.d.photos[0]; if (!id) { toast('Ajoute d\u2019abord une photo.'); return; }
+  const f = st.share && st.share.id === id && st.share.file;
+  const data = f && { files: [f] };
+  if (data && navigator.share && navigator.canShare && navigator.canShare(data)) {
+    try { await navigator.share(data); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; /* sinon : repli ci-dessous */ }
+  }
+  /* Repli : photo en grand. Un appui long dessus permet de l'enregistrer ou de la partager. */
+  openLightbox(st.d.photos, 0);
+  toast('Appuie longuement sur la photo pour l\u2019enregistrer ou la partager.', { ms: 6000 });
+};
 const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } };
 function renderAi() {
   const st = S.idea, host = $('#aiOut'); if (!host) return;
