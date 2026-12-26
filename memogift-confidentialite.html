@@ -14,15 +14,15 @@
 </head>
 <body>
 <h1>MemoGift – Politique de confidentialité</h1>
-<p class="muted">Dernière mise à jour : 21 décembre 2026 · Éditeur : Christophe Vermaelen · Contact : <a href="mailto:christophe.vermaelen@gmail.com">christophe.vermaelen@gmail.com</a></p>
+<p class="muted">Dernière mise à jour : 27 décembre 2026 · Éditeur : Christophe Vermaelen · Contact : <a href="mailto:christophe.vermaelen@gmail.com">christophe.vermaelen@gmail.com</a></p>
 
 <p>MemoGift est une application qui sert à noter ses idées de cadeaux, les classer par proche, suivre ce qui est acheté et préparer Noël et les anniversaires. Cette page explique quelles données l'application utilise et ce qu'il en advient.</p>
 
 <h2>En bref</h2>
-<p>Vos données restent sur votre téléphone. Il n'y a ni compte, ni inscription, et l'éditeur ne reçoit et ne stocke aucune de vos données.</p>
+<p>Vos données restent sur votre téléphone. Il n'y a ni compte, ni inscription, et l'éditeur ne stocke aucune de vos données. Seule exception, uniquement si vous activez l'assistant IA (désactivé par défaut) : le texte de l'idée sur laquelle vous demandez de l'aide est envoyé à un serveur pour être analysé, comme décrit plus bas.</p>
 
 <h2>Données que vous saisissez</h2>
-<p>Les noms de vos proches, dates d'anniversaire, tailles et goûts, idées de cadeaux, prix, magasins, notes et photos sont enregistrés uniquement dans l'espace de stockage privé de l'application, sur votre appareil. Ils ne sont envoyés à aucun serveur de l'éditeur. Si vous désinstallez l'application, ces données sont supprimées avec elle.</p>
+<p>Les noms de vos proches, dates d'anniversaire, tailles et goûts, idées de cadeaux, prix, magasins, notes et photos sont enregistrés uniquement dans l'espace de stockage privé de l'application, sur votre appareil. Ils ne sont envoyés à aucun serveur de l'éditeur, sauf ce que décrit la section « Assistant IA » si vous l'activez. Si vous désinstallez l'application, ces données sont supprimées avec elle.</p>
 <p>Vous pouvez à tout moment exporter vos données dans un fichier de sauvegarde, que vous gardez où vous voulez, puis les réimporter ou tout effacer depuis les réglages.</p>
 
 <h2>Autorisations demandées</h2>
@@ -32,6 +32,15 @@
   <li><strong>Internet</strong> : pour ouvrir des pages web (par exemple des boutiques) quand vous le demandez.</li>
 </ul>
 
+<h2>Assistant IA (facultatif)</h2>
+<p>L'assistant IA est <strong>désactivé par défaut</strong> et ne s'active qu'après votre accord dans les réglages. Quand il est activé, <strong>rien n'est envoyé tant que vous ne touchez pas un bouton IA</strong> (« Analyser avec l'IA », « Idées de produits », « Idées avec l'IA »). Dans ce cas, l'application envoie à un serveur exploité par l'éditeur sur Cloudflare :</p>
+<ul>
+  <li>pour « Analyser avec l'IA » : le texte de la phrase dictée ou écrite (avec le prénom de la personne si vous l'avez dit). La liste de vos proches n'est pas envoyée ;</li>
+  <li>pour les propositions de produits : le nom de l'idée, le budget, l'occasion, et, pour la personne concernée, son prénom, ses goûts, ce qu'elle n'aime pas, ses centres d'intérêt, ses tailles, ses notes et son budget habituel ;</li>
+  <li>la langue de l'application et un identifiant aléatoire propre à l'installation, qui sert uniquement à limiter le nombre de demandes par jour.</li>
+</ul>
+<p><strong>Aucune photo, aucun enregistrement vocal et aucun autre contenu de l'application n'est envoyé.</strong> Le serveur transmet ce texte à un modèle d'intelligence artificielle (hébergé par Cloudflare, ou par un autre fournisseur d'IA si l'éditeur en change, ce qui sera alors indiqué ici), reçoit la réponse et vous la renvoie. L'éditeur ne conserve ni le texte ni les réponses. Seuls des compteurs techniques (identifiant aléatoire et adresse IP) sont gardés au plus 48 heures pour limiter les abus. Les propositions sont générées par une IA et peuvent être inexactes : vérifiez les prix et la disponibilité.</p>
+<p>Vous pouvez désactiver l'assistant à tout moment dans les réglages ; plus rien n'est alors envoyé.</p>
 <h2>Recherche « Où l'acheter ? »</h2>
 <p>Quand vous choisissez de rechercher un produit à partir d'une photo, l'application ouvre le menu de partage d'Android. C'est vous qui choisissez l'application qui reçoit la photo (par exemple Google Lens). Cette photo est alors traitée par l'application choisie, selon sa propre politique de confidentialité.</p>
 
@@ -40,7 +49,7 @@
 <p>Une version sans publicité pourra être proposée sous forme d'achat unique. Le paiement est alors géré par Google Play, qui ne transmet pas vos informations de paiement à l'éditeur.</p>
 
 <h2>Partage et conservation</h2>
-<p>L'éditeur ne vend pas, ne loue et ne partage pas vos données personnelles, puisqu'il n'en collecte pas. Les seuls tiers évoqués ci-dessus sont les services Android/Google que vous activez vous-même (reconnaissance vocale, partage, publicités).</p>
+<p>L'éditeur ne vend pas, ne loue et ne partage pas vos données personnelles, puisqu'il n'en conserve pas. Les seuls tiers évoqués ci-dessus sont les services que vous activez vous-même : reconnaissance vocale Android/Google, partage, publicités, et, si vous activez l'assistant IA, le fournisseur d'IA qui traite votre texte pour le compte de l'éditeur. Les boutons « Chercher » ouvrent un site de recherche ou de vente (par exemple Google Shopping) : vous y êtes soumis à la politique de ce site.</p>
 
 <h2>Enfants</h2>
 <p>MemoGift ne s'adresse pas aux enfants de moins de 13 ans et ne collecte sciemment aucune donnée à leur sujet.</p>
@@ -53,6 +62,6 @@
 
 <hr>
 <h2 lang="en">English summary</h2>
-<p lang="en">MemoGift stores everything you enter (people, gift ideas, photos, notes) only on your device. The developer runs no server and receives no personal data. The microphone is used only for voice dictation through Android's speech service; photos are only used when you add one or choose to share one with another app (such as Google Lens). Versions with ads use Google AdMob, which may use your device's advertising ID; in the EEA and UK a consent message is shown first. Contact: <a href="mailto:christophe.vermaelen@gmail.com">christophe.vermaelen@gmail.com</a>.</p>
+<p lang="en">MemoGift stores everything you enter (people, gift ideas, photos, notes) only on your device. The optional AI assistant (off by default) sends the text of an idea, and for suggestions the person's first name, tastes, sizes and budget, to a server run by the developer that passes it to an AI model; it is sent only when you tap an AI button, never includes photos or voice recordings, and is not stored (only a random install ID and IP address are kept up to 48 hours for rate limiting). The microphone is used only for voice dictation through Android's speech service; photos are only used when you add one or choose to share one with another app (such as Google Lens). Versions with ads use Google AdMob, which may use your device's advertising ID; in the EEA and UK a consent message is shown first. Contact: <a href="mailto:christophe.vermaelen@gmail.com">christophe.vermaelen@gmail.com</a>.</p>
 </body>
 </html>
